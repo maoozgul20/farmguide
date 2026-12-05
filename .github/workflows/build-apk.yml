@@ -20,6 +20,8 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Set up Java 21
+      - name: Verify Java version
+      run: java -version
         uses: actions/setup-java@v4
         with:
           distribution: temurin
