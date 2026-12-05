@@ -65,18 +65,56 @@ class AskIn(BaseModel):
     lang: str = "en"
 
 
+
 @app.post("/ask")
 def ask(body: AskIn):
     q = body.question.strip()
+
     if not q:
         raise HTTPException(400, "Empty question.")
+
+    # Give a fixed response to simple greetings.
+    if q.lower().strip(" !.,?") in {
+        "hi", "hello", "hey", "good morning",
+        "good afternoon", "good evening"
+    }:
+        greetings = {
+            "en": "Hello! 👋 Welcome to FarmGuide AI. I'm here to help you with crop diseases, plant health, and farming advice. How can I help you today?",
+            "ur": "السلام علیکم! 👋 فارم گائیڈ میں خوش آمدید۔ میں فصلوں کی بیماریوں اور زراعت سے متعلق مدد کے لیے حاضر ہوں۔ آپ کی کیا مدد کر سکتا ہوں؟",
+            "ps": "سلام! 👋 FarmGuide ته ښه راغلاست. زه د فصلونو ناروغیو او کرنې په اړه ستاسو مرسته کولی شم. څنګه مرسته درسره وکړم؟"
+        }
+        return {
+            "answer": greetings.get(body.lang, greetings["en"]),
+            "sources": [],
+            "from_guides": False
+        }
+
+    # Detect the crop even if the Android app does not send it separately.
+    selected_crop = body.crop or guides.detect_crop(q)
+
     ctx = ""
-    if body.crop:
-        ctx = f"The farmer's crop: {body.crop}." + (f" Problem found: {body.disease}." if body.disease else "")
-    found = guides.search(q, k=4, crop=body.crop)
+    if selected_crop:
+        ctx = f"The farmer's crop is {selected_crop}."
+
+    if body.disease:
+        ctx += f" The reported problem is {body.disease}."
+
+    found = guides.search(q, k=4, crop=selected_crop)
+
     if not found:
-        return {"answer": NO_GUIDE.get(body.lang, NO_GUIDE["en"]), "sources": [], "from_guides": False}
+        return {
+            "answer": NO_GUIDE.get(body.lang, NO_GUIDE["en"]),
+            "sources": [],
+            "from_guides": False
+        }
+
     text = llm.answer(q, found, body.lang, ctx)
-    if not text:  # no language model available: show the best passage as it is
+
+    if not text:
         text = found[0][0].text[:420].rsplit(" ", 1)[0] + "..."
-    return {"answer": text, "sources": sources_of(found), "from_guides": True}
+
+    return {
+        "answer": text,
+        "sources": sources_of(found),
+        "from_guides": True
+    }
