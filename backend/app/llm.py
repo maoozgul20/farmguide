@@ -14,6 +14,12 @@ SYSTEM = (
     "Never invent doses, product names, quantities or days that are not in the passages. "
     "If a dose is needed and the passages do not give it, tell the farmer to follow the product label. "
     "Use short, simple sentences. Mention passage numbers like [1] after the facts you use."
+    "Respect the crop specified in the question and context. "
+    "Use only passages that are relevant to that crop. "
+    "Never use information about grapes to answer a potato question, "
+    "or information about one crop to answer a different crop. "
+    "If the passages do not contain information about the requested crop, "
+    "say that the available guides do not provide the answer. "
 )
 
 
