@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 260" width="900" height="260" role="img" aria-label="FarmGuide: AI crop doctor">
+  <title>FarmGuide: AI crop doctor</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0f2a1d"/><stop offset="1" stop-color="#1f5a3b"/>
+    </linearGradient>
+    <clipPath id="leafclip"><path d="M690 200 C640 120 690 50 790 40 C800 120 760 190 690 200 Z"/></clipPath>
+  </defs>
+  <style>
+    .t{font-family:'Segoe UI',Helvetica,Arial,sans-serif}
+    .spot{animation:pulse 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+    .s2{animation-delay:.6s}.s3{animation-delay:1.2s}
+    @keyframes pulse{0%,100%{opacity:.35;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
+    .rise{animation:rise 1.2s ease-out both}
+    @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  </style>
+  <rect width="900" height="260" rx="18" fill="url(#bg)"/>
+  <g opacity=".18" stroke="#97d6a8" stroke-width="2">
+    <path d="M0 230 L450 150 L900 230"/><path d="M0 250 L450 160 L900 250"/><path d="M150 260 L450 150"/><path d="M750 260 L450 150"/>
+  </g>
+  <text class="t rise" x="50" y="110" fill="#f7f5ec" font-size="64" font-weight="700">FarmGuide</text>
+  <text class="t rise" style="animation-delay:.4s" x="52" y="150" fill="#f2b84b" font-size="24" font-style="italic">AI crop doctor with expert knowledge</text>
+  <text class="t rise" style="animation-delay:.8s" x="52" y="190" fill="#c9d8cc" font-size="16">Photograph a sick leaf. Get the disease and the treatment in seconds.</text>
+  <path d="M690 200 C640 120 690 50 790 40 C800 120 760 190 690 200 Z" fill="#3e9b5f" stroke="#f7f5ec" stroke-width="3"/>
+  <path d="M700 192 C730 140 760 90 785 48" stroke="#f7f5ec" stroke-opacity=".6" stroke-width="2" fill="none"/>
+  <circle class="spot" cx="722" cy="130" r="12" fill="#6b3a1d" stroke="#f2b84b" stroke-width="4"/>
+  <circle class="spot s2" cx="752" cy="95" r="9" fill="#6b3a1d" stroke="#f2b84b" stroke-width="3"/>
+  <circle class="spot s3" cx="738" cy="165" r="8" fill="#6b3a1d" stroke="#f2b84b" stroke-width="3"/>
+  <g clip-path="url(#leafclip)">
+    <rect x="640" y="40" width="170" height="5" fill="#f2b84b" opacity=".9">
+      <animate attributeName="y" values="40;200;40" dur="3.6s" repeatCount="indefinite"/>
+    </rect>
+  </g>
+  <g stroke="#f2b84b" stroke-width="4" fill="none" stroke-linecap="round">
+    <path d="M650 70 V40 H680"/><path d="M830 70 V40 H800"/><path d="M650 190 V220 H680"/><path d="M830 190 V220 H800"/>
+  </g>
+</svg>
