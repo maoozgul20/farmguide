@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.dart_tool/
+build/
+app/android/
+app/ios/
+app/.flutter-plugins*
+app/.metadata
+app/pubspec.lock
+# backend/models/*.onnx

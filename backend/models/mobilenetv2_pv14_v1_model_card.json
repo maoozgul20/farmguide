@@ -1,0 +1,45 @@
+{
+  "run": "mobilenetv2_pv14_v1",
+  "date": "2026-11-30",
+  "crops": [
+    "Apple",
+    "Blueberry",
+    "Cherry",
+    "Corn",
+    "Grape",
+    "Orange",
+    "Peach",
+    "Pepper",
+    "Potato",
+    "Raspberry",
+    "Soybean",
+    "Squash",
+    "Strawberry",
+    "Tomato"
+  ],
+  "num_classes": 38,
+  "img_size": 224,
+  "mean": [
+    0.485,
+    0.456,
+    0.406
+  ],
+  "std": [
+    0.229,
+    0.224,
+    0.225
+  ],
+  "temperature": 0.5112245082855225,
+  "test_accuracy": 0.997299313545227,
+  "test_top3": 0.9996317028999329,
+  "test_accuracy_tta": 0.9976675510406494,
+  "macro_f1": 0.9946128141292353,
+  "recommended_conf_threshold": 0.8,
+  "best_val_acc": 0.9970537687208446,
+  "epochs_trained": 30,
+  "train_images": 38013,
+  "test_images": 8146,
+  "dataset": "PlantVillage",
+  "note": "Test split is random, so the number can be optimistic. Real field photos (PlantDoc) must be tested separately.",
+  "threshold_note": "Set by hand to 0.80. The automatic value was 0.0 because lab photos are almost always confident. Re-tune on PlantDoc field photos."
+}
