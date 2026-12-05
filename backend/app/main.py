@@ -1,7 +1,7 @@
 import os
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from . import llm
 from .inference import Classifier, split_label
 from .rag import GuideSearch
@@ -58,11 +58,15 @@ async def diagnose(image: UploadFile = File(...), lang: str = Form("en")):
     return res
 
 
+
 class AskIn(BaseModel):
     question: str
     crop: str | None = None
     disease: str | None = None
     lang: str = "en"
+    history: list[dict] = Field(default_factory=list)
+
+
 
 
 
@@ -73,48 +77,42 @@ def ask(body: AskIn):
     if not q:
         raise HTTPException(400, "Empty question.")
 
-    # Give a fixed response to simple greetings.
-    if q.lower().strip(" !.,?") in {
-        "hi", "hello", "hey", "good morning",
-        "good afternoon", "good evening"
-    }:
-        greetings = {
-            "en": "Hello! 👋 Welcome to FarmGuide AI. I'm here to help you with crop diseases, plant health, and farming advice. How can I help you today?",
-            "ur": "السلام علیکم! 👋 فارم گائیڈ میں خوش آمدید۔ میں فصلوں کی بیماریوں اور زراعت سے متعلق مدد کے لیے حاضر ہوں۔ آپ کی کیا مدد کر سکتا ہوں؟",
-            "ps": "سلام! 👋 FarmGuide ته ښه راغلاست. زه د فصلونو ناروغیو او کرنې په اړه ستاسو مرسته کولی شم. څنګه مرسته درسره وکړم؟"
-        }
-        return {
-            "answer": greetings.get(body.lang, greetings["en"]),
-            "sources": [],
-            "from_guides": False
-        }
-
-    # Detect the crop even if the Android app does not send it separately.
+    # Detect crop from the question if the app did not provide one.
     selected_crop = body.crop or guides.detect_crop(q)
 
-    ctx = ""
+    # Give DeepSeek useful context about the current crop.
+    ctx_parts = []
+
     if selected_crop:
-        ctx = f"The farmer's crop is {selected_crop}."
+        ctx_parts.append(f"The farmer's crop is {selected_crop}.")
 
     if body.disease:
-        ctx += f" The reported problem is {body.disease}."
+        ctx_parts.append(f"The reported disease is {body.disease}.")
 
+    ctx = " ".join(ctx_parts)
+
+    # Search for relevant agricultural guide passages.
+    # An empty result does NOT prevent DeepSeek from answering.
     found = guides.search(q, k=4, crop=selected_crop)
 
-    if not found:
-        return {
-            "answer": NO_GUIDE.get(body.lang, NO_GUIDE["en"]),
-            "sources": [],
-            "from_guides": False
-        }
-
-    text = llm.answer(q, found, body.lang, ctx)
+    # Always call DeepSeek, even when no guide passages are found.
+    text = llm.answer(
+        question=q,
+        chunks=found,
+        lang=body.lang,
+        context=ctx,
+        history=body.history
+    )
 
     if not text:
-        text = found[0][0].text[:420].rsplit(" ", 1)[0] + "..."
+        raise HTTPException(
+            status_code=503,
+            detail="FarmGuide AI is temporarily unavailable. Please try again."
+        )
 
     return {
         "answer": text,
         "sources": sources_of(found),
-        "from_guides": True
+        "from_guides": bool(found)
     }
+
