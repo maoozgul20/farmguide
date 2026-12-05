@@ -59,15 +59,13 @@ async def diagnose(image: UploadFile = File(...), lang: str = Form("en")):
 
 
 
+
 class AskIn(BaseModel):
     question: str
     crop: str | None = None
     disease: str | None = None
     lang: str = "en"
     history: list[dict] = Field(default_factory=list)
-
-
-
 
 
 @app.post("/ask")
@@ -77,42 +75,40 @@ def ask(body: AskIn):
     if not q:
         raise HTTPException(400, "Empty question.")
 
-    # Detect crop from the question if the app did not provide one.
-    selected_crop = body.crop or guides.detect_crop(q)
+    if not llm.ready():
+        raise HTTPException(503, "Gemini API key is not configured.")
 
-    # Give DeepSeek useful context about the current crop.
-    ctx_parts = []
+    # Use explicit crop information first.
+    # Otherwise, try to detect the crop in the question.
+    crop = body.crop or guides.detect_crop(q)
 
-    if selected_crop:
-        ctx_parts.append(f"The farmer's crop is {selected_crop}.")
+    ctx = ""
+
+    if crop:
+        ctx = f"The farmer's crop: {crop}."
 
     if body.disease:
-        ctx_parts.append(f"The reported disease is {body.disease}.")
+        ctx += f" The identified problem: {body.disease}."
 
-    ctx = " ".join(ctx_parts)
+    found = guides.search(q, k=4, crop=crop)
 
-    # Search for relevant agricultural guide passages.
-    # An empty result does NOT prevent DeepSeek from answering.
-    found = guides.search(q, k=4, crop=selected_crop)
-
-    # Always call DeepSeek, even when no guide passages are found.
     text = llm.answer(
         question=q,
         chunks=found,
         lang=body.lang,
         context=ctx,
-        history=body.history
+        history=body.history,
     )
 
     if not text:
         raise HTTPException(
-            status_code=503,
-            detail="FarmGuide AI is temporarily unavailable. Please try again."
+            503,
+            "Gemini could not generate a response. Please try again."
         )
 
     return {
         "answer": text,
         "sources": sources_of(found),
-        "from_guides": bool(found)
+        "from_guides": bool(found),
     }
 
